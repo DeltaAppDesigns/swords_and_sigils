@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Per-class talent trees. Spend skill points (earned on level-up) to unlock.
    grant: { type:'spell'|'ability'|'passive', value:<id> | <bonusObject> }
    passive bonus keys: hp, atk, def, critRange, lifesteal, spellDmg, stat:{...} */

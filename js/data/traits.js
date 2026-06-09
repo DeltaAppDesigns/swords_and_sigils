@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Tables that flesh out generated NPCs with vivid, varied detail. */
 window.DATA_TRAITS = {
   roles: ['innkeeper','sellsword','hedge-witch','merchant','captain of the guard','exiled noble','wandering priest','grave-robber','blacksmith','spy','bounty hunter','scholar','smuggler','beggar-king','herbalist','assassin','minstrel','cultist','knight-errant','fortune-teller'],

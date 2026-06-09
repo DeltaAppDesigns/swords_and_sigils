@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Authored 3-act arc + a large pool of branching, detailed scene templates.
    Slot tokens (filled by the story engine):
    {hero} {villain} {villainTitle} {threat} {faction} {ally} {realm} {place} {wilds} {dungeon}

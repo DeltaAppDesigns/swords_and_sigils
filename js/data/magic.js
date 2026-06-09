@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Spells and class abilities. Combat reads these by id. cost = mana/focus points. */
 window.DATA_SPELLS = {
   // ---- offensive ----

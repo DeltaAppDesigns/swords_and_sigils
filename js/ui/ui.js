@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Rendering layer. Pure DOM; interactions delegate to window.App. */
 window.UI = (function () {
   const $ = (id) => document.getElementById(id);
@@ -157,7 +157,7 @@ window.UI = (function () {
   /* ---------- combat ---------- */
   function renderCombat(state) {
     const c = state.combat, hero = state.hero, eff = E.effective(hero), en = c.enemy;
-    Art.sigil($('enemy-sigil'), 'foe:' + en.name + en.maxHp, en.boss ? '#5a2d6e' : '#4a2d6e');
+    Art.creature($('enemy-art'), en);
     $('enemy-name').textContent = en.name;
     $('enemy-desc').textContent = en.desc;
     $('enemy-hp').style.width = Math.max(0, Math.min(100, (en.hp / en.maxHp) * 100)) + '%';

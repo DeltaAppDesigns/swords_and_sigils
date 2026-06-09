@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Story engine: drives the 3-act arc + finale, builds scenes from templates +
    generated entities, resolves skill-check & lineage choices, hands fights to combat. */
 window.Engine = window.Engine || {};

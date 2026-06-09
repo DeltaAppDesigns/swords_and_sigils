@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Controller: screen routing, creation, story/combat/town flow, save/load, SW. */
 window.App = (function () {
   const $ = (id) => document.getElementById(id);
@@ -28,6 +28,7 @@ window.App = (function () {
     $('m-close').addEventListener('click', () => $('overlay-menu').classList.add('hidden'));
     $('town-close').addEventListener('click', () => { $('overlay-town').classList.add('hidden'); render(); });
     $('skills-close').addEventListener('click', () => { $('overlay-skills').classList.add('hidden'); if (tab === 'hero') UI.renderHero(state); });
+    window.addEventListener('resize', onResize); window.addEventListener('orientationchange', onResize);
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
   }
 
@@ -53,7 +54,7 @@ window.App = (function () {
   /* ---------- resume ---------- */
   function continueGame() {
     const s = E.Save.load(); if (!s) { beginCreation(window.randomSeedString()); return; }
-    state = s; page = E.storyPage(state);
+    state = s; window.Engine.state = state; page = E.storyPage(state);
     if (state.combat && !state.combat.over) { UI.show('screen-combat'); UI.renderCombat(state); return; }
     if (page.kind === 'end') { UI.renderEnd(page, state); return; }
     goPlay();
@@ -68,7 +69,16 @@ window.App = (function () {
 
   /* ---------- play ---------- */
   function goPlay() { UI.show('screen-play'); tab = 'story'; UI.setTab('story'); render(); }
-  function render() { if (!state) return; UI.renderHUD(state); renderTab(); }
+  function render() { if (!state) return; window.Engine.state = state; UI.renderHUD(state); renderTab(); }
+  let rzT = null;
+  function onResize() {
+    clearTimeout(rzT);
+    rzT = setTimeout(function () {
+      if (!state) return;
+      if ($('screen-combat').classList.contains('active')) UI.renderCombat(state);
+      else if ($('screen-play').classList.contains('active')) render();
+    }, 150);
+  }
   function renderTab() {
     if (tab === 'story') UI.renderStory(page);
     else if (tab === 'hero') UI.renderHero(state);

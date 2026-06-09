@@ -1,4 +1,4 @@
-/* build 2026-06-09a */
+/* build 2026-06-09b */
 /* Item building blocks. Generated gear = type + material + affixes + rarity + lore. */
 window.DATA_ITEMS = {
   weapons: [
