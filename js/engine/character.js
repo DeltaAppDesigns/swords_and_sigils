@@ -1,5 +1,5 @@
-/* build 2026-06-08c */
-/* Character creation, derived stats, equipment, and leveling. */
+/* build 2026-06-09a */
+/* Character creation, derived stats, equipment, leveling, and talents. */
 window.Engine = window.Engine || {};
 (function (E) {
   const STAT_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
@@ -11,17 +11,15 @@ window.Engine = window.Engine || {};
   const bg = (id) => DATA_BACKGROUNDS.find((b) => b.id === id);
   E.raceById = race; E.classById = cls; E.bgById = bg;
 
-  // 4d6-drop-lowest, six values (uses Math.random — creation is the player's, not the world seed)
   E.rollStatArray = function () {
     const out = [];
     for (let i = 0; i < 6; i++) {
       const d = [0, 0, 0, 0].map(() => Math.floor(Math.random() * 6) + 1).sort((a, b) => a - b);
       out.push(d[1] + d[2] + d[3]);
     }
-    return out.sort((a, b) => b - a); // high to low
+    return out.sort((a, b) => b - a);
   };
 
-  // Assign a high-to-low array onto stats, best to the class's most useful stats.
   E.assignByClass = function (values, classId) {
     const c = cls(classId);
     const priority = { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 };
@@ -33,10 +31,11 @@ window.Engine = window.Engine || {};
     return stats;
   };
 
+  function emptyTalentBonus() { return { hp: 0, atk: 0, def: 0, critRange: 0, lifesteal: 0, spellDmg: 0, dmgBonus: '', stat: {} }; }
+
   E.createHero = function (draft) {
     const r = race(draft.raceId), c = cls(draft.classId), b = bg(draft.bgId);
     const stats = {}; STAT_KEYS.forEach((k) => stats[k] = draft.stats[k]);
-    // racial + background bonuses
     for (const k in r.statMods) stats[k] += r.statMods[k];
     if (b.bonus) stats[b.bonus] += 1;
     const conMod = E.mod(stats.con);
@@ -55,10 +54,10 @@ window.Engine = window.Engine || {};
       equipment: { weapon: null, armor: null, shield: null },
       inventory: [], gold: 25 + Math.floor(Math.random() * 20),
       flags: {}, rep: {}, clues: 0,
+      skillPoints: 0, unlocked: [], talentBonus: emptyTalentBonus(),
       journal: { npcs: [], places: [], items: [] },
       sigilSeed: Math.floor(Math.random() * 1e9)
     };
-    // starting kit
     const kit = Gen.startingKit(RNG(hero.sigilSeed), c);
     kit.forEach((it) => hero.inventory.push(it));
     E.equip(hero, kit[0]); E.equip(hero, kit[1]);
@@ -70,24 +69,30 @@ window.Engine = window.Engine || {};
   E.effective = function (hero) {
     const stats = {}; STAT_KEYS.forEach((k) => stats[k] = hero.stats[k]);
     let hpBonus = 0, defBonus = 0, atkBonus = 0, dmgBonus = '', lifesteal = 0, critRange = 0;
+    const addDmg = (d) => { dmgBonus = dmgBonus ? dmgBonus + '+' + d.replace('+', '') : d; };
     ['weapon', 'armor', 'shield'].forEach((slot) => {
       const it = hero.equipment[slot]; if (!it || !it.effects) return;
       const ef = it.effects;
       if (ef.stat) for (const k in ef.stat) stats[k] = (stats[k] || 0) + ef.stat[k];
       hpBonus += ef.hp || 0; defBonus += ef.def || 0; atkBonus += ef.atk || 0;
-      if (ef.dmgBonus) dmgBonus = dmgBonus ? dmgBonus + '+' + ef.dmgBonus.replace('+', '') : ef.dmgBonus;
+      if (ef.dmgBonus) addDmg(ef.dmgBonus);
       lifesteal += ef.lifesteal || 0; critRange += ef.critRange || 0;
     });
+    const tb = hero.talentBonus || {};
+    if (tb.stat) for (const k in tb.stat) stats[k] = (stats[k] || 0) + tb.stat[k];
+    hpBonus += tb.hp || 0; defBonus += tb.def || 0; atkBonus += tb.atk || 0;
+    if (tb.dmgBonus) addDmg(tb.dmgBonus);
+    lifesteal += tb.lifesteal || 0; critRange += tb.critRange || 0;
     const c = cls(hero.classId);
     const armorDef = (hero.equipment.armor ? hero.equipment.armor.def : 0) + (hero.equipment.shield ? hero.equipment.shield.def : 0);
     const maxHp = hero.baseMaxHp + hpBonus;
     return {
-      stats,
-      maxHp,
+      stats, maxHp,
       defense: 10 + E.mod(stats.dex) + armorDef + defBonus,
       attackBonus: E.mod(stats[c.baseAttack]) + E.prof(hero.level) + atkBonus,
       spellDC: 8 + E.mod(stats[c.primary]) + E.prof(hero.level),
       spellAtk: E.mod(stats[c.primary]) + E.prof(hero.level) + 2,
+      spellDmg: tb.spellDmg || 0,
       dmgBonus, lifesteal, critRange,
       primary: c.primary, baseAttack: c.baseAttack
     };
@@ -107,7 +112,6 @@ window.Engine = window.Engine || {};
     if (!slot) return false;
     if (item.curse && hero.equipment[slot] && hero.equipment[slot].effects && hero.equipment[slot].effects.cannotUnequip) return false;
     hero.equipment[slot] = item;
-    // recompute hp cap; keep current hp within bounds
     const eff = E.effective(hero); if (hero.hp > eff.maxHp) hero.hp = eff.maxHp;
     return true;
   };
@@ -124,17 +128,52 @@ window.Engine = window.Engine || {};
     const conMod = E.mod(hero.stats.con), dwarfBonus = hero.raceId === 'dwarf' ? 2 : 0;
     const gain = Math.ceil(c.hpDie / 2) + 1 + conMod + dwarfBonus;
     hero.baseMaxHp += Math.max(1, gain);
-    // every 2nd level: +1 to two useful stats
-    const notes = ['You are now level ' + hero.level + '.', 'Max HP increased.'];
+    hero.skillPoints = (hero.skillPoints || 0) + 1;
+    const notes = ['You are now level ' + hero.level + '.', 'Max HP increased.', '✦ +1 Skill Point — spend it on the Hero tab.'];
     if (hero.level % 2 === 0) {
       const order = [c.primary, c.baseAttack, 'con'];
       order.slice(0, 2).forEach((k) => { hero.stats[k] = Math.min(20, hero.stats[k] + 1); });
       notes.push('Your ' + order.slice(0, 2).join(' and ') + ' improved.');
     }
     if (hero.maxMana > 0) { hero.maxMana += 1; notes.push('You gained a spell point.'); }
-    // full restore on level
     const eff = E.effective(hero); hero.hp = eff.maxHp; hero.mana = hero.maxMana;
     return notes;
+  };
+
+  /* ---------- talents ---------- */
+  E.talentsFor = (hero) => DATA_TALENTS[hero.classId] || [];
+  E.talentState = function (hero, t) {
+    const unlk = hero.unlocked || [];
+    const unlocked = unlk.indexOf(t.id) >= 0;
+    const prereqOk = !t.prereq || unlk.indexOf(t.prereq) >= 0;
+    const levelOk = hero.level >= t.reqLevel;
+    const affordable = (hero.skillPoints || 0) >= t.cost;
+    return { unlocked: unlocked, available: !unlocked && prereqOk && levelOk, affordable: affordable, levelOk: levelOk, prereqOk: prereqOk };
+  };
+  E.unlockTalent = function (hero, id) {
+    const t = (DATA_TALENTS[hero.classId] || []).find((x) => x.id === id);
+    if (!t) return { ok: false, msg: 'Unknown talent.' };
+    if (!hero.talentBonus) hero.talentBonus = emptyTalentBonus();
+    if (!hero.unlocked) hero.unlocked = [];
+    const st = E.talentState(hero, t);
+    if (st.unlocked) return { ok: false, msg: 'Already learned.' };
+    if (!st.levelOk) return { ok: false, msg: 'Requires level ' + t.reqLevel + '.' };
+    if (!st.prereqOk) return { ok: false, msg: 'Requires its prerequisite first.' };
+    if (!st.affordable) return { ok: false, msg: 'Not enough skill points.' };
+    hero.skillPoints -= t.cost; hero.unlocked.push(t.id);
+    const g = t.grant;
+    if (g.type === 'spell') { if (hero.spells.indexOf(g.value) < 0) hero.spells.push(g.value); }
+    else if (g.type === 'ability') { if (hero.abilities.indexOf(g.value) < 0) hero.abilities.push(g.value); }
+    else if (g.type === 'passive') {
+      const tb = hero.talentBonus, b = g.value;
+      for (const k in b) {
+        if (k === 'stat') { tb.stat = tb.stat || {}; for (const s in b.stat) tb.stat[s] = (tb.stat[s] || 0) + b.stat[s]; }
+        else if (k === 'dmgBonus') { tb.dmgBonus = tb.dmgBonus ? tb.dmgBonus + '+' + b.dmgBonus : b.dmgBonus; }
+        else tb[k] = (tb[k] || 0) + b[k];
+      }
+      if (b.hp) { const eff = E.effective(hero); hero.hp = Math.min(eff.maxHp, hero.hp + b.hp); }
+    }
+    return { ok: true, name: t.name };
   };
 
   E.rest = function (hero) {

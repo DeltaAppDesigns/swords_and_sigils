@@ -1,8 +1,10 @@
-/* build 2026-06-08c */
+/* build 2026-06-09a */
 /* Turn-based combat. The UI calls beginCombat() then combatAction() each turn. */
 window.Engine = window.Engine || {};
 (function (E) {
   const sum = (arr, k) => arr.reduce((a, b) => a + (b[k] || 0), 0);
+  // roll a possibly-stacked damage bonus like "1d6+1d4" (each term rolled, plain numbers added)
+  function rollDmg(rng, str) { return String(str).split('+').reduce((a, t) => { t = t.trim(); if (/^\d+d\d+$/.test(t)) return a + rng.rollNotation(t); const n = parseInt(t, 10); return a + (isNaN(n) ? 0 : n); }, 0); }
 
   E.beginCombat = function (state, enemy) {
     state.combat = { enemy: enemy, log: [], over: false, result: null, round: 1, buffs: [], defending: false, firstHit: true, mark: null };
@@ -26,8 +28,8 @@ window.Engine = window.Engine || {};
     let dice = wpn ? wpn.dmg : '1d2';
     let dmg = rng.rollNotation(dice) + E.mod(eff.stats[atkStat]);
     if (isCrit) dmg += rng.rollNotation(dice); // crit: extra weapon dice
-    if (eff.dmgBonus) dmg += rng.rollNotation(eff.dmgBonus.split('+').slice(0, 1)[0] === '' ? '1d4' : eff.dmgBonus);
-    if (mods.dmgBonus) dmg += rng.rollNotation(mods.dmgBonus);
+    if (eff.dmgBonus) dmg += rollDmg(rng, eff.dmgBonus);
+    if (mods.dmgBonus) dmg += rollDmg(rng, mods.dmgBonus);
     if (c.mark) dmg += rng.rollNotation(c.mark);
     // rogue backstab first hit
     if (c.firstHit && hero.abilities.indexOf('backstab') >= 0) { dmg *= 2; c.log.push('You strike from the shadows!'); }
@@ -123,7 +125,7 @@ window.Engine = window.Engine || {};
       const roll = rng.d20() + eff.spellAtk; const ac = 10 + c.enemy.def;
       if (roll < ac) { c.log.push('The spell goes wide.'); }
       else {
-        let dmg = rng.rollNotation(sp.dmg);
+        let dmg = rng.rollNotation(sp.dmg) + (eff.spellDmg || 0);
         if (sp.effect && sp.effect.vsUndead && c.enemy.tags.indexOf('undead') >= 0) dmg += rng.rollNotation('1d6') + sp.effect.vsUndead;
         c.enemy.hp -= dmg; c.log.push('It strikes for ' + dmg + ' ' + (sp.element || '') + ' damage!');
         if (sp.effect && sp.effect.lifesteal) { const h = Math.max(1, Math.round(dmg * sp.effect.lifesteal)); hero.hp = Math.min(eff.maxHp, hero.hp + h); c.log.push('You drain ' + h + ' HP.'); }

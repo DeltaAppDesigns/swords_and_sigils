@@ -1,11 +1,11 @@
-/* build 2026-06-08c */
+/* build 2026-06-09a */
 /* Sword & Sigil — offline service worker (cache-first). */
-const CACHE = 'sns-v1.2';
+const CACHE = 'sns-v2.1';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/rng.js',
   './js/data/beings.js', './js/data/names.js', './js/data/traits.js', './js/data/items.js',
-  './js/data/magic.js', './js/data/monsters.js', './js/data/world.js', './js/data/story.js',
+  './js/data/magic.js', './js/data/talents.js', './js/data/monsters.js', './js/data/world.js', './js/data/story.js',
   './js/gen/generators.js',
   './js/engine/character.js', './js/engine/combat.js', './js/engine/story.js', './js/engine/state.js',
   './js/ui/art.js', './js/ui/ui.js', './js/app.js',

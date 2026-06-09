@@ -1,4 +1,4 @@
-/* build 2026-06-08c */
+/* build 2026-06-09a */
 /* Procedural generators: turn data tables + a seeded RNG into named, detailed entities. */
 window.Gen = (function () {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

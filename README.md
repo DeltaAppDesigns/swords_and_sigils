@@ -1,4 +1,4 @@
-<!-- build 2026-06-08c -->
+<!-- build 2026-06-09a -->
 # Sword & Sigil
 
 A fully **procedural, choose-your-path fantasy RPG** — a blend of sword & sorcery, high fantasy, and magic. Every new saga generates a different world, villain, cast of characters, loot, and quest chain from a **seed**. It runs entirely in your browser, **works fully offline**, and installs on your iPhone home screen like a real app. No App Store, no Mac, no build tools.
@@ -7,14 +7,14 @@ A fully **procedural, choose-your-path fantasy RPG** — a blend of sword & sorc
 
 ## How it plays
 
-1. **Forge your hero** — choose a lineage (Human, Elf, Dwarf, Halfling, Half-Orc, Ashborn), a calling (Warrior, Ranger, Rogue, Mage, Cleric, Warlock), and a past life. Roll your attributes, name your hero, and get a unique heraldic **sigil**.
+1. **Forge your hero** — choose a **race** (Human, Elf, Dwarf, Halfling, Half-Orc, Ashborn), a **class** (Warrior, Ranger, Rogue, Mage, Cleric, Warlock), and a **background**. Roll your attributes, name your hero, and get a unique heraldic **sigil** plus a generated **character portrait** that reflects your race, class weapon, and background — and updates as you equip gear and loot.
 2. **A world is born from a seed** — a realm with named towns, wild places, dungeons, rival factions, and a generated **villain** with their own title and dark scheme. No two sagas are alike.
 3. **Live the story** — each scene gives you vivid prose and 2–4 choices. Choices trigger:
    - **Skill checks** (d20 + your skill vs a difficulty) — persuade, intimidate, sneak, study arcana, and more.
    - **Branching outcomes** that hand out XP, gold, clues, allies, and **loot**.
    - **Turn-based combat** — Attack, cast Spells, use class Skills, quaff potions, Defend, or Flee. Crits, lifesteal, poison, curses, and status effects all matter.
-4. **Grow stronger** — gain XP, level up (more HP, better stats, more spell points), and equip **procedurally generated magic items** (each with a type, material, enchantments, rarity, and its own lore — sometimes a curse).
-5. **The five-act saga** builds to a confrontation with the villain at the heart of the final dungeon. Win and your hero is remembered for an age. Lose, and the saga ends — but a new seed always waits.
+4. **Grow stronger** — gain XP and level up for more HP, better stats, and spell points. Every level grants a **skill point** to spend on your class **Talent tree** (Hero tab): mages unlock higher spells like Fireball and Meteor, warriors learn Cleave and Execute, clerics gain Greater Heal and Holy Nova, and so on. Equip **procedurally generated magic items** — each with a type, material, enchantments, rarity, and its own lore (sometimes a curse).
+5. **The saga** unfolds across three acts and a final hour, building to a confrontation with the villain at the heart of the final dungeon. Win and your hero is remembered for an age. Lose, and the saga ends — but a new seed always waits.
 
 Your progress **auto-saves** to your device. The **Journal** tab shows your world, factions, and the **seed** — share it so a friend can play the exact same saga, or **Menu → Export** a save code.
 
@@ -52,7 +52,8 @@ Everything is plain HTML/CSS/JavaScript with **no dependencies and no build step
 | `js/data/magic.js` | Spells and class abilities |
 | `js/data/monsters.js` | The bestiary (and bosses the villain is drawn from) |
 | `js/data/world.js` | Biomes, settlements, factions |
-| `js/data/story.js` | The 5-act arc skeleton and the branching scene templates |
+| `js/data/story.js` | The act arc skeleton and the branching scene templates |
+| `js/data/talents.js` | Per-class talent trees spent with skill points |
 
 The generators are in `js/gen/`, the rules in `js/engine/`, and the screens/art in `js/ui/`.
 

@@ -1,4 +1,4 @@
-/* build 2026-06-08c */
+/* build 2026-06-09a */
 /* Rendering layer. Pure DOM; interactions delegate to window.App. */
 window.UI = (function () {
   const $ = (id) => document.getElementById(id);
@@ -54,6 +54,12 @@ window.UI = (function () {
 
   /* ---------- story ---------- */
   function renderStory(page) {
+    const art = $('scene-art');
+    if (page.kind === 'end') { art.innerHTML = ''; }
+    else {
+      art.innerHTML = '<canvas id="journey-canvas"></canvas>';
+      try { Art.journeyMap($('journey-canvas'), Engine.state.world, Engine.journeyProgress(Engine.state)); } catch (e) {}
+    }
     $('scene-title').textContent = page.title || '';
     $('scene-body').textContent = page.body || '';
     $('scene-notes').innerHTML = (page.notes || []).map((n) => '<div class="note">' + esc(n) + '</div>').join('');
@@ -67,21 +73,45 @@ window.UI = (function () {
     const statCells = E.STAT_KEYS.map((k) => { const v = eff.stats[k], m = E.mod(v); return '<div class="stat"><div class="s-name">' + k.toUpperCase() + '</div><div class="s-val">' + v + '</div><div class="s-mod">' + (m >= 0 ? '+' : '') + m + '</div></div>'; }).join('');
     const spells = (hero.spells || []).map((id) => DATA_SPELLS[id]).filter(Boolean);
     const abil = (hero.abilities || []).map((id) => DATA_ABILITIES[id]).filter(Boolean);
+    const sp = hero.skillPoints || 0;
+    const skillBtn = '<div class="block" style="text-align:center">' +
+      (sp > 0 ? '<div style="color:var(--gold2);font-weight:700;margin-bottom:8px">✦ ' + sp + ' skill point' + (sp > 1 ? 's' : '') + ' to spend!</div>' : '<div style="color:var(--dim);font-size:12px;margin-bottom:8px">No skill points available.</div>') +
+      '<button class="btn btn-primary" onclick="App.openSkills()">Talents &amp; Abilities</button></div>';
     $('hero-sheet').innerHTML =
+      '<div class="block" style="padding:8px"><canvas id="hero-portrait"></canvas></div>' +
       '<div class="block"><h4>' + esc(hero.name) + '</h4>' +
-        kv('Lineage / Calling', hero.raceName + ' ' + hero.className) +
-        kv('Past Life', hero.bgName) +
+        kv('Race / Class', hero.raceName + ' ' + hero.className) +
+        kv('Background', hero.bgName) +
         kv('Level', hero.level + '  (XP ' + hero.xp + '/' + E.xpForNext(hero.level) + ')') +
         kv('HP', hero.hp + ' / ' + eff.maxHp) + (hero.maxMana > 0 ? kv('Spell Points', hero.mana + ' / ' + hero.maxMana) : '') +
         kv('Defense', eff.defense) + kv('Attack Bonus', '+' + eff.attackBonus) + (hero.maxMana > 0 ? kv('Spell Attack', '+' + eff.spellAtk) : '') +
         kv('Gold', hero.gold) + kv('Clues uncovered', hero.clues || 0) +
       '</div>' +
+      skillBtn +
       '<div class="block"><h4>Attributes</h4><div class="statline">' + statCells + '</div></div>' +
       '<div class="block"><h4>Equipped</h4>' +
         ['weapon', 'armor', 'shield'].map((s) => kv(s[0].toUpperCase() + s.slice(1), hero.equipment[s] ? hero.equipment[s].name : '—')).join('') +
       '</div>' +
       (abil.length ? '<div class="block"><h4>Abilities</h4>' + abil.map((a) => '<div class="kv"><span><b>' + esc(a.name) + '</b><br><small style="color:var(--dim)">' + esc(a.desc) + '</small></span></div>').join('') + '</div>' : '') +
       (spells.length ? '<div class="block"><h4>Spells</h4>' + spells.map((s) => '<div class="kv"><span><b>' + esc(s.name) + '</b> <small style="color:var(--dim)">(' + s.cost + ' SP)</small><br><small style="color:var(--dim)">' + esc(s.desc) + '</small></span></div>').join('') + '</div>' : '');
+    try { Art.portrait($('hero-portrait'), hero); } catch (e) {}
+  }
+
+  /* ---------- talents / skills overlay ---------- */
+  function renderSkills(state) {
+    const hero = state.hero, talents = E.talentsFor(hero);
+    $('skills-title').textContent = hero.className + ' Talents — ✦ ' + (hero.skillPoints || 0) + ' points';
+    if (!talents.length) { $('skills-body').innerHTML = '<div class="block">No talents available for this class.</div>'; return; }
+    $('skills-body').innerHTML = talents.map((t) => {
+      const st = E.talentState(hero, t);
+      let action;
+      if (st.unlocked) action = '<span class="equipped-tag">✓ Learned</span>';
+      else if (!st.levelOk) action = '<button class="btn btn-sm" disabled>🔒 Lv ' + t.reqLevel + '</button>';
+      else if (!st.prereqOk) action = '<button class="btn btn-sm" disabled>🔒 Needs prior</button>';
+      else action = '<button class="btn btn-sm btn-primary" ' + (st.affordable ? '' : 'disabled') + ' onclick="App.unlockTalent(\'' + t.id + '\')">Learn · ✦' + t.cost + '</button>';
+      return '<div class="item"><div class="item-mid"><div class="item-name" style="color:' + (st.unlocked ? 'var(--good)' : 'var(--gold2)') + '">' + esc(t.name) + '</div>' +
+        '<div class="item-sub">' + esc(t.desc) + '</div></div><div class="item-actions">' + action + '</div></div>';
+    }).join('');
   }
 
   /* ---------- bag ---------- */
@@ -113,6 +143,7 @@ window.UI = (function () {
     const w = state.world, v = w.villain;
     const kv = (k, val) => '<div class="kv"><span>' + k + '</span><span class="v">' + esc(val) + '</span></div>';
     $('journal').innerHTML =
+      '<div class="block" style="padding:8px"><canvas id="journal-map"></canvas></div>' +
       '<div class="block"><h4>The Saga</h4>' +
         '<div class="scene-body" style="font-size:14px">You walk the roads of <b>' + esc(w.realm) + '</b>, a land of ' + esc(w.biome.name) + ', ' + esc(w.biome.mood) + '. The shadow over it all is <b style="color:var(--bad)">' + esc(v.name) + ', ' + esc(v.title) + '</b> — and ' + esc(E.fillText(v.threat, state)) + '.</div></div>' +
       '<div class="block"><h4>Settlements</h4>' + w.places.map((p) => kv(p.name, p.size)).join('') + '</div>' +
@@ -120,6 +151,7 @@ window.UI = (function () {
         '<div style="margin-top:8px"></div>' + w.dungeons.map((x) => '<div class="tag" style="margin:3px 4px 3px 0;display:inline-block">' + esc(x) + '</div>').join('') + '</div>' +
       '<div class="block"><h4>Factions</h4>' + kv(w.allyFaction.name, w.allyFaction.goal) + kv(w.villainFaction.name, w.villainFaction.goal) + '</div>' +
       '<div class="block" style="text-align:center;color:var(--dim);font-size:12px">Seed: <b>' + esc(String(w.seed)) + '</b></div>';
+    try { Art.journeyMap($('journal-map'), w, E.journeyProgress(state), 160); } catch (e) {}
   }
 
   /* ---------- combat ---------- */
@@ -183,5 +215,5 @@ window.UI = (function () {
     sellable.forEach((it) => { const c = $('sl-' + it.uid); if (c) Art.itemIcon(c, it); });
   }
 
-  return { show, toast, titleSigil, renderCreation, renderHUD, setTab, renderStory, renderHero, renderBag, renderJournal, renderCombat, renderCombatActions, renderEnd, renderTown };
+  return { show, toast, titleSigil, renderCreation, renderHUD, setTab, renderStory, renderHero, renderBag, renderJournal, renderCombat, renderCombatActions, renderEnd, renderTown, renderSkills };
 })();

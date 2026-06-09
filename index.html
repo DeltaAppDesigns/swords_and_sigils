@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- build 2026-06-08c -->
+  <!-- build 2026-06-09a -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <title>Sword &amp; Sigil</title>
@@ -41,13 +41,13 @@
           <label class="lbl">Name</label>
           <div class="name-row"><input id="hero-name" class="txt" maxlength="22" placeholder="Name your hero" /><button id="btn-roll-name" class="btn btn-sm">🎲</button></div>
 
-          <label class="lbl">Lineage</label>
+          <label class="lbl">Race</label>
           <div id="pick-race" class="pick-grid"></div>
 
-          <label class="lbl">Calling</label>
+          <label class="lbl">Class</label>
           <div id="pick-class" class="pick-grid"></div>
 
-          <label class="lbl">Past Life</label>
+          <label class="lbl">Background</label>
           <div id="pick-bg" class="pick-grid"></div>
         </div>
         <div class="create-col">
@@ -140,6 +140,7 @@
       <button id="m-abandon" class="btn btn-danger">Abandon Saga</button>
       <button id="m-close" class="btn btn-ghost">Back</button>
     </div><p id="m-status" class="m-status"></p></div></div>
+  <div id="overlay-skills" class="overlay hidden"><div class="sheet"><h3 id="skills-title">Talents</h3><div id="skills-body"></div><button id="skills-close" class="btn btn-primary">Done</button></div></div>
   <div id="toast" class="toast hidden"></div>
 
   <script src="js/rng.js"></script>
@@ -148,6 +149,7 @@
   <script src="js/data/traits.js"></script>
   <script src="js/data/items.js"></script>
   <script src="js/data/magic.js"></script>
+  <script src="js/data/talents.js"></script>
   <script src="js/data/monsters.js"></script>
   <script src="js/data/world.js"></script>
   <script src="js/data/story.js"></script>

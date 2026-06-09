@@ -1,4 +1,4 @@
-/* build 2026-06-08c */
+/* build 2026-06-09a */
 /* Controller: screen routing, creation, story/combat/town flow, save/load, SW. */
 window.App = (function () {
   const $ = (id) => document.getElementById(id);
@@ -27,6 +27,7 @@ window.App = (function () {
     $('m-abandon').addEventListener('click', () => { if (window.confirm('Abandon this saga?')) { E.Save.clear(); $('overlay-menu').classList.add('hidden'); UI.show('screen-title'); $('btn-continue').classList.add('hidden'); } });
     $('m-close').addEventListener('click', () => $('overlay-menu').classList.add('hidden'));
     $('town-close').addEventListener('click', () => { $('overlay-town').classList.add('hidden'); render(); });
+    $('skills-close').addEventListener('click', () => { $('overlay-skills').classList.add('hidden'); if (tab === 'hero') UI.renderHero(state); });
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
   }
 
@@ -119,6 +120,16 @@ window.App = (function () {
   function buy(uid) { UI.toast(E.shopBuy(state, uid)); UI.renderTown(state); UI.renderHUD(state); E.Save.save(state); }
   function townRest() { E.rest(state.hero); UI.toast('You rest and recover.'); UI.renderTown(state); UI.renderHUD(state); E.Save.save(state); }
 
+  /* ---------- talents ---------- */
+  function openSkills() { UI.renderSkills(state); $('overlay-skills').classList.remove('hidden'); }
+  function unlockTalent(id) {
+    const r = E.unlockTalent(state.hero, id);
+    UI.toast(r.ok ? ('Learned ' + r.name + '!') : r.msg);
+    UI.renderSkills(state); UI.renderHUD(state);
+    if (tab === 'hero') UI.renderHero(state);
+    E.Save.save(state);
+  }
+
   document.addEventListener('DOMContentLoaded', init);
-  return { init, pickCreate, choose, combat, combatMenu, setTab, equip, useOut, sell, buy, townRest, openTown };
+  return { init, pickCreate, choose, combat, combatMenu, setTab, equip, useOut, sell, buy, townRest, openTown, openSkills, unlockTalent };
 })();
