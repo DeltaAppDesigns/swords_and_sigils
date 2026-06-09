@@ -1,8 +1,8 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Game state, new-game setup, town shop, and save/load (with resumable RNG). */
 window.Engine = window.Engine || {};
 (function (E) {
-  E.VERSION = 'v1';
+  E.VERSION = 'v1.1';
 
   E.newGame = function (heroDraft, seed) {
     const hero = E.createHero(heroDraft);

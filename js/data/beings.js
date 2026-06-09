@@ -1,4 +1,4 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Playable races, classes, and backgrounds. Stat keys: str dex con int wis cha. */
 window.DATA_RACES = [
   { id: 'human', name: 'Human', nameStyle: 'human',
@@ -30,7 +30,7 @@ window.DATA_CLASSES = [
     abilities: ['aimed_shot', 'hunters_mark'], spells: ['entangle'], gear: { weapon: 'bow', armor: 'leather' } },
   { id: 'rogue', name: 'Rogue', role: 'martial', primary: 'dex', hpDie: 8, baseAttack: 'dex',
     desc: 'A shadow with a knife, paid in coin and secrets, who strikes where it hurts most.',
-    abilities: ['backstab', 'evasion'], spells: [], gear: { weapon: 'dagger', armor: 'leather' } },
+    abilities: ['sneak_attack', 'evasion'], spells: [], gear: { weapon: 'dagger', armor: 'leather' } },
   { id: 'mage', name: 'Mage', role: 'caster', primary: 'int', hpDie: 10, baseAttack: 'int',
     desc: 'A scholar of the deep arts who bends fire, frost, and force to a trained will.',
     abilities: ['arcane_recovery'], spells: ['firebolt', 'frost_lance', 'arcane_shield', 'mend_wounds'], gear: { weapon: 'staff', armor: 'robes' } },

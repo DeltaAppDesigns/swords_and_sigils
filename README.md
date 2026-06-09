@@ -1,4 +1,4 @@
-<!-- build 2026-06-08a -->
+<!-- build 2026-06-08b -->
 # Sword & Sigil
 
 A fully **procedural, choose-your-path fantasy RPG** — a blend of sword & sorcery, high fantasy, and magic. Every new saga generates a different world, villain, cast of characters, loot, and quest chain from a **seed**. It runs entirely in your browser, **works fully offline**, and installs on your iPhone home screen like a real app. No App Store, no Mac, no build tools.

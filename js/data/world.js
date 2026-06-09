@@ -1,4 +1,4 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Region building blocks: biomes, settlements, points of interest, and factions. */
 window.DATA_WORLD = {
   realmNames: ['the Riven Reach','the Ashlands','Karovia','the Sundered Marches','Wraithmoor','the Thornward','Eldhollow','the Grey Dominion','Vael','the Hollow Kingdoms'],

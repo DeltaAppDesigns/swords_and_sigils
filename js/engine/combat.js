@@ -1,4 +1,4 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Turn-based combat. The UI calls beginCombat() then combatAction() each turn. */
 window.Engine = window.Engine || {};
 (function (E) {
@@ -31,6 +31,8 @@ window.Engine = window.Engine || {};
     if (c.mark) dmg += rng.rollNotation(c.mark);
     // rogue backstab first hit
     if (c.firstHit && hero.abilities.indexOf('backstab') >= 0) { dmg *= 2; c.log.push('You strike from the shadows!'); }
+    // rogue sneak attack: precision dice that scale with level, on every hit
+    if (hero.abilities.indexOf('sneak_attack') >= 0) { const n = Math.max(1, Math.ceil(hero.level / 6)); const sa = rng.roll(n, 4); dmg += sa; c.log.push('Sneak attack — +' + sa + ' precision damage!'); }
     if (mods.mult) dmg = Math.round(dmg * mods.mult);
     dmg = Math.max(1, dmg);
     c.enemy.hp -= dmg;
@@ -151,7 +153,7 @@ window.Engine = window.Engine || {};
     const roll = rng.d20() + en.atk + atkPenalty;
     const def = heroDefenseNow(state);
     // dodge (evasion passive)
-    if (hero.abilities.indexOf('evasion') >= 0 && rng.next() < 0.15) { c.log.push('You slip aside — the ' + en.name + '\'s blow finds nothing.'); return; }
+    if (hero.abilities.indexOf('evasion') >= 0 && rng.next() < 0.10) { c.log.push('You slip aside — the ' + en.name + '\'s blow finds nothing.'); return; }
     if (roll < def) { c.log.push('The ' + en.name + ' attacks — and misses.'); return; }
     let dmg = rng.rollNotation(en.dmg);
     let flavor = '';

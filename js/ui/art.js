@@ -1,4 +1,4 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Procedural canvas art: heraldic sigils (heroes, factions, foes) and item icons. */
 window.Art = (function () {
   function setup(canvas) {

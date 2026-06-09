@@ -1,4 +1,4 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Name banks. Syllable fragments combine into thousands of names per style. */
 window.DATA_NAMES = {
   styles: {

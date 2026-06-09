@@ -1,4 +1,4 @@
-/* build 2026-06-08a */
+/* build 2026-06-08b */
 /* Authored 5-act arc skeleton + a pool of branching scene templates.
    Slot tokens filled by the story engine: {hero} {villain} {villainTitle} {threat}
    {faction} {place} {wilds} {dungeon} {npc} {npcRole} {item} {monster} {realm} */
