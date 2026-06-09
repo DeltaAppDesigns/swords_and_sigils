@@ -1,6 +1,6 @@
-/* build 2026-06-08b */
+/* build 2026-06-08c */
 /* Sword & Sigil — offline service worker (cache-first). */
-const CACHE = 'sns-v1.1';
+const CACHE = 'sns-v1.2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/rng.js',

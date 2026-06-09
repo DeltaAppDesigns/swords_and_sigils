@@ -1,4 +1,4 @@
-/* build 2026-06-08b */
+/* build 2026-06-08c */
 /* Bestiary. Stats scale with the hero's level when a monster is generated. */
 window.DATA_MONSTERS = [
   // tier 1 (early)

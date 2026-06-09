@@ -1,4 +1,4 @@
-/* build 2026-06-08b */
+/* build 2026-06-08c */
 /* Turn-based combat. The UI calls beginCombat() then combatAction() each turn. */
 window.Engine = window.Engine || {};
 (function (E) {

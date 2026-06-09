@@ -1,4 +1,4 @@
-/* build 2026-06-08b */
+/* build 2026-06-08c */
 /* Character creation, derived stats, equipment, and leveling. */
 window.Engine = window.Engine || {};
 (function (E) {

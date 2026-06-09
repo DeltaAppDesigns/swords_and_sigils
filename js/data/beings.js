@@ -1,4 +1,4 @@
-/* build 2026-06-08b */
+/* build 2026-06-08c */
 /* Playable races, classes, and backgrounds. Stat keys: str dex con int wis cha. */
 window.DATA_RACES = [
   { id: 'human', name: 'Human', nameStyle: 'human',

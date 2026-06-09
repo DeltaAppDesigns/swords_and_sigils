@@ -1,4 +1,4 @@
-/* build 2026-06-08b */
+/* build 2026-06-08c */
 /* Rendering layer. Pure DOM; interactions delegate to window.App. */
 window.UI = (function () {
   const $ = (id) => document.getElementById(id);
@@ -9,7 +9,7 @@ window.UI = (function () {
   let toastT = null;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 1700); }
 
-  function titleSigil() { Art.sigil($('title-sigil'), 'title', '#7a2f2a'); $('title-ver').textContent = '· ' + (E.VERSION || 'v1'); }
+  function titleSigil() { Art.sigil($('title-sigil'), 'title', '#4a2d6e'); $('title-ver').textContent = '· ' + (E.VERSION || 'v1'); }
 
   /* ---------- creation ---------- */
   function renderCreation(d) {
@@ -125,7 +125,7 @@ window.UI = (function () {
   /* ---------- combat ---------- */
   function renderCombat(state) {
     const c = state.combat, hero = state.hero, eff = E.effective(hero), en = c.enemy;
-    Art.sigil($('enemy-sigil'), 'foe:' + en.name + en.maxHp, en.boss ? '#5a2d6e' : '#7a2f2a');
+    Art.sigil($('enemy-sigil'), 'foe:' + en.name + en.maxHp, en.boss ? '#5a2d6e' : '#4a2d6e');
     $('enemy-name').textContent = en.name;
     $('enemy-desc').textContent = en.desc;
     $('enemy-hp').style.width = Math.max(0, Math.min(100, (en.hp / en.maxHp) * 100)) + '%';
