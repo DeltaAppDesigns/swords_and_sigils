@@ -1,4 +1,4 @@
-/* build 2026-06-09b */
+/* build 2026-06-09c */
 /* Rendering layer. Pure DOM; interactions delegate to window.App. */
 window.UI = (function () {
   const $ = (id) => document.getElementById(id);

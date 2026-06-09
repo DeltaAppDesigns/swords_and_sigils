@@ -1,4 +1,4 @@
-/* build 2026-06-09b */
+/* build 2026-06-09c */
 /* Procedural canvas art: heraldic sigils (heroes, factions), item icons,
    the journey map, and the fully-drawn hero portrait (race figure + equipped
    weapon + a scene backdrop chosen by the hero's background). No image files. */
@@ -103,6 +103,10 @@ window.Art = (function () {
     const bg = ctx.createRadialGradient(cx, cy, 2, cx, cy, w * 0.7);
     bg.addColorStop(0, '#181016'); bg.addColorStop(1, '#0b0810');
     ctx.fillStyle = bg; roundRect(ctx, 1, 1, w - 2, h - 2, w * 0.16); ctx.fill();
+    if (window.Art.drawSprite && window.Art.drawSprite(ctx, 'art/items/' + (item.icon || 'blade'), 3, 3, w - 6, h - 6)) {
+      if (item.rarityColor && item.rarityId !== 'common') { ctx.lineWidth = w * 0.06; ctx.strokeStyle = item.rarityColor; roundRect(ctx, 1.5, 1.5, w - 3, h - 3, w * 0.16); ctx.stroke(); }
+      return;
+    }
     ctx.save(); ctx.fillStyle = tint; ctx.strokeStyle = tint; ctx.lineWidth = w * 0.07; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const ic = item.icon || 'blade';
     if (ic === 'blade' || ic === 'dagger') { const len = ic === 'dagger' ? s * 1.1 : s * 1.7; const g = ctx.createLinearGradient(cx - s * 0.2, 0, cx + s * 0.2, 0); g.addColorStop(0, tint); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, tint); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy - len); ctx.lineTo(cx - s * 0.16, cy + len * 0.4); ctx.lineTo(cx + s * 0.16, cy + len * 0.4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#6a4a28'; ctx.fillRect(cx - s * 0.5, cy + len * 0.4, s, s * 0.16); ctx.fillRect(cx - s * 0.1, cy + len * 0.5, s * 0.2, s * 0.6); }

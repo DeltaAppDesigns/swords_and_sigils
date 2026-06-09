@@ -1,6 +1,6 @@
-/* build 2026-06-09b */
+/* build 2026-06-09c */
 /* Sword & Sigil — offline service worker (cache-first). */
-const CACHE = 'sns-v2.2';
+const CACHE = 'sns-v2.3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/rng.js',
@@ -8,7 +8,7 @@ const ASSETS = [
   './js/data/magic.js', './js/data/talents.js', './js/data/monsters.js', './js/data/world.js', './js/data/story.js',
   './js/gen/generators.js',
   './js/engine/character.js', './js/engine/combat.js', './js/engine/story.js', './js/engine/state.js',
-  './js/ui/art.js', './js/ui/creatures.js', './js/ui/ui.js', './js/app.js',
+  './js/ui/art.js', './js/ui/assets.js', './js/ui/creatures.js', './js/ui/ui.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });

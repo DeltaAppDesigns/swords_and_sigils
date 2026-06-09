@@ -1,4 +1,4 @@
-/* build 2026-06-09b */
+/* build 2026-06-09c */
 /* Controller: screen routing, creation, story/combat/town flow, save/load, SW. */
 window.App = (function () {
   const $ = (id) => document.getElementById(id);
@@ -29,6 +29,7 @@ window.App = (function () {
     $('town-close').addEventListener('click', () => { $('overlay-town').classList.add('hidden'); render(); });
     $('skills-close').addEventListener('click', () => { $('overlay-skills').classList.add('hidden'); if (tab === 'hero') UI.renderHero(state); });
     window.addEventListener('resize', onResize); window.addEventListener('orientationchange', onResize);
+    if (window.Art && Art.setRedraw) Art.setRedraw(onResize);
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
   }
 

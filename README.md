@@ -1,4 +1,4 @@
-<!-- build 2026-06-09b -->
+<!-- build 2026-06-09c -->
 # Sword & Sigil
 
 A fully **procedural, choose-your-path fantasy RPG** — a blend of sword & sorcery, high fantasy, and magic. Every new saga generates a different world, villain, cast of characters, loot, and quest chain from a **seed**. It runs entirely in your browser, **works fully offline**, and installs on your iPhone home screen like a real app. No App Store, no Mac, no build tools.
@@ -38,6 +38,14 @@ The included `.nojekyll` tells GitHub Pages to serve everything as-is.
 > To get an update later, re-open it online once; it refreshes its cache automatically.
 
 ---
+
+## Use real artwork (painted monsters)
+
+The monsters, hero, and items are drawn in code, so they look stylized — not
+painted. **To use real artwork, drop image files into the `art/` folder** and the
+game uses them automatically (with the drawn art as a fallback). One PNG per
+monster, named after the monster — e.g. `art/monsters/dragon.png`. It stays fully
+offline. See **`art/README.md`** for the exact file names and free art sources.
 
 ## Make it your own
 

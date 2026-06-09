@@ -1,4 +1,4 @@
-/* build 2026-06-09b */
+/* build 2026-06-09c */
 /* Detailed creature art. One bespoke, shaded illustration per monster type
    (all goblins look alike, all skeletons alike, etc.). Attaches Art.creature.
    Pure canvas — no image files, so it still works fully offline. */
@@ -449,6 +449,11 @@
     const { ctx, w, h } = dpiSetup(canvas);
     const P = paletteFor(m);
     backdrop(ctx, w, h, P, m.boss);
+    // real artwork override: art/monsters/<id>.(png|webp|jpg|svg)
+    if (A.drawSprite && m.id && A.drawSprite(ctx, 'art/monsters/' + m.id, 3, 3, w - 6, h - 6)) {
+      ctx.strokeStyle = m.boss ? 'rgba(255,180,90,.55)' : 'rgba(255,255,255,.14)';
+      ctx.lineWidth = 2; ctx.strokeRect(1, 1, w - 2, h - 2); return;
+    }
     let fn = DRAW[m.id];
     if (!fn) { const t = (m.tags || []).find((x) => TAG_FALLBACK[x]); fn = DRAW[TAG_FALLBACK[t]] || DRAW.bandit; }
     ctx.save(); try { fn(ctx, w, h, P); } catch (e) {} ctx.restore();

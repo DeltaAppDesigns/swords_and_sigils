@@ -1,0 +1,2 @@
+Drop item images here, named like staff.png potion.png shield.png
+Full list and instructions: ../README.md

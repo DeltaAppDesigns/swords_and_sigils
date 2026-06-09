@@ -1,0 +1,2 @@
+Drop monster images here, named like goblin.png skeleton.png dragon.png
+Full list and instructions: ../README.md
