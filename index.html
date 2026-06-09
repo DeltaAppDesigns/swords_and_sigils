@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Sword &amp; Sigil</title>
+  <meta name="description" content="A fully procedural, choose-your-path fantasy RPG. A new saga every time. Plays offline." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#120e0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sword & Sigil" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ===== TITLE ===== -->
+  <section id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <canvas id="title-sigil" width="120" height="120" class="title-sigil"></canvas>
+      <h1 class="game-title">Sword &amp; Sigil</h1>
+      <p class="subtitle">A saga spun anew with every telling.</p>
+      <div class="title-buttons">
+        <button id="btn-continue" class="btn btn-primary hidden">Continue Saga</button>
+        <button id="btn-new" class="btn btn-primary">New Saga</button>
+        <button id="btn-seed" class="btn btn-ghost">New Saga from Seed…</button>
+        <button id="btn-import" class="btn btn-ghost">Import Save</button>
+      </div>
+      <p class="foot">Fully offline · add to your home screen to play anywhere <span class="ver" id="title-ver"></span></p>
+    </div>
+  </section>
+
+  <!-- ===== CREATION ===== -->
+  <section id="screen-create" class="screen">
+    <div class="create-scroll">
+      <h2 class="screen-h">Forge Your Hero</h2>
+      <div class="create-grid">
+        <div class="create-col">
+          <label class="lbl">Name</label>
+          <div class="name-row"><input id="hero-name" class="txt" maxlength="22" placeholder="Name your hero" /><button id="btn-roll-name" class="btn btn-sm">🎲</button></div>
+
+          <label class="lbl">Lineage</label>
+          <div id="pick-race" class="pick-grid"></div>
+
+          <label class="lbl">Calling</label>
+          <div id="pick-class" class="pick-grid"></div>
+
+          <label class="lbl">Past Life</label>
+          <div id="pick-bg" class="pick-grid"></div>
+        </div>
+        <div class="create-col">
+          <div class="sigil-card">
+            <canvas id="create-sigil" width="100" height="100"></canvas>
+            <div id="create-desc" class="create-desc"></div>
+          </div>
+          <label class="lbl">Attributes <button id="btn-reroll" class="btn btn-sm">Reroll 🎲</button></label>
+          <div id="stat-block" class="stat-block"></div>
+        </div>
+      </div>
+      <div class="create-actions">
+        <button id="btn-back-title" class="btn btn-ghost">Back</button>
+        <button id="btn-begin" class="btn btn-primary">Begin the Saga ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PLAY ===== -->
+  <main id="screen-play" class="screen">
+    <header id="hud">
+      <div class="hud-row">
+        <canvas id="hud-sigil" width="34" height="34"></canvas>
+        <div class="hud-id"><span id="hud-name"></span><span id="hud-sub"></span></div>
+        <div class="hud-gold">🪙 <span id="hud-gold">0</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar"><div class="bar-label">HP</div><div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div><div id="hp-text" class="bar-text"></div></div>
+        <div class="bar" id="mana-bar"><div class="bar-label">SP</div><div class="bar-track"><div id="mana-fill" class="bar-fill mana"></div></div><div id="mana-text" class="bar-text"></div></div>
+      </div>
+    </header>
+
+    <div id="panels">
+      <section id="tab-story" class="panel active">
+        <div id="scene-art"></div>
+        <h3 id="scene-title" class="scene-title"></h3>
+        <div id="scene-body" class="scene-body"></div>
+        <div id="scene-notes" class="scene-notes"></div>
+        <div id="scene-choices" class="choices"></div>
+      </section>
+      <section id="tab-hero" class="panel"><div id="hero-sheet"></div></section>
+      <section id="tab-bag" class="panel"><div id="bag"></div></section>
+      <section id="tab-journal" class="panel"><div id="journal"></div></section>
+    </div>
+
+    <nav id="tabs">
+      <button class="tab active" data-tab="story">Story</button>
+      <button class="tab" data-tab="hero">Hero</button>
+      <button class="tab" data-tab="bag">Bag</button>
+      <button class="tab" data-tab="journal">Journal</button>
+      <button class="tab" data-tab="menu" id="tab-menu-btn">☰</button>
+    </nav>
+  </main>
+
+  <!-- ===== COMBAT ===== -->
+  <section id="screen-combat" class="screen">
+    <div class="combat-top">
+      <canvas id="enemy-sigil" width="56" height="56"></canvas>
+      <div class="enemy-id"><span id="enemy-name"></span><span id="enemy-desc"></span></div>
+      <div class="ebar-track"><div id="enemy-hp" class="ebar-fill"></div></div>
+    </div>
+    <div id="combat-log" class="combat-log"></div>
+    <div class="combat-hero">
+      <div class="bars">
+        <div class="bar"><div class="bar-label">HP</div><div class="bar-track"><div id="c-hp-fill" class="bar-fill hp"></div></div><div id="c-hp-text" class="bar-text"></div></div>
+        <div class="bar" id="c-mana-bar"><div class="bar-label">SP</div><div class="bar-track"><div id="c-mana-fill" class="bar-fill mana"></div></div><div id="c-mana-text" class="bar-text"></div></div>
+      </div>
+    </div>
+    <div id="combat-actions" class="combat-actions"></div>
+    <div id="combat-submenu" class="combat-submenu hidden"></div>
+  </section>
+
+  <!-- ===== END ===== -->
+  <section id="screen-end" class="screen">
+    <div class="end-wrap">
+      <h2 id="end-title" class="end-title"></h2>
+      <div id="end-body" class="end-body"></div>
+      <div id="end-stats" class="end-stats"></div>
+      <button id="btn-end-new" class="btn btn-primary">Begin a New Saga</button>
+    </div>
+  </section>
+
+  <!-- ===== OVERLAYS ===== -->
+  <div id="overlay-town" class="overlay hidden"><div class="sheet"><h3 id="town-title">Market</h3><div id="town-body"></div><button id="town-close" class="btn btn-primary">Back to the Road</button></div></div>
+  <div id="overlay-menu" class="overlay hidden"><div class="sheet"><h3>Menu</h3>
+    <div class="menu-actions">
+      <button id="m-save" class="btn btn-primary">Save</button>
+      <button id="m-export" class="btn btn-ghost">Export Save</button>
+      <button id="m-seed" class="btn btn-ghost">Show Seed</button>
+      <button id="m-abandon" class="btn btn-danger">Abandon Saga</button>
+      <button id="m-close" class="btn btn-ghost">Back</button>
+    </div><p id="m-status" class="m-status"></p></div></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/rng.js"></script>
+  <script src="js/data/beings.js"></script>
+  <script src="js/data/names.js"></script>
+  <script src="js/data/traits.js"></script>
+  <script src="js/data/items.js"></script>
+  <script src="js/data/magic.js"></script>
+  <script src="js/data/monsters.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/story.js"></script>
+  <script src="js/gen/generators.js"></script>
+  <script src="js/engine/character.js"></script>
+  <script src="js/engine/combat.js"></script>
+  <script src="js/engine/story.js"></script>
+  <script src="js/engine/state.js"></script>
+  <script src="js/ui/art.js"></script>
+  <script src="js/ui/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
