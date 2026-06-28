@@ -1,4 +1,4 @@
-<!-- build 2026-06-09c -->
+<!-- build 2026-06-09d -->
 # Add real artwork (this is how you get true, painted monsters)
 
 The game draws every creature, hero, and item in code. That art is stylized by

@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Optional real-artwork loader. If an image file exists under art/ (e.g.
    art/monsters/goblin.png), the game draws it instead of the code-drawn art.
    If the file is missing, everything silently falls back to the drawn art.

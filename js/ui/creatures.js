@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Detailed creature art. One bespoke, shaded illustration per monster type
    (all goblins look alike, all skeletons alike, etc.). Attaches Art.creature.
    Pure canvas — no image files, so it still works fully offline. */
@@ -8,8 +8,11 @@
 
   function dpiSetup(canvas) {
     const r = window.devicePixelRatio || 2;
-    const cw = parseInt(canvas.getAttribute('width'), 10) || 96;
-    const ch = parseInt(canvas.getAttribute('height'), 10) || 84;
+    if (canvas._cw === undefined) {
+      canvas._cw = parseInt(canvas.getAttribute('width'), 10) || 96;
+      canvas._ch = parseInt(canvas.getAttribute('height'), 10) || 84;
+    }
+    const cw = canvas._cw, ch = canvas._ch;
     canvas.width = Math.round(cw * r); canvas.height = Math.round(ch * r);
     canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
     const ctx = canvas.getContext('2d');

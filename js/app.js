@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Controller: screen routing, creation, story/combat/town flow, save/load, SW. */
 window.App = (function () {
   const $ = (id) => document.getElementById(id);

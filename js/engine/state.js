@@ -1,8 +1,8 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Game state, new-game setup, town shop, and save/load (with resumable RNG). */
 window.Engine = window.Engine || {};
 (function (E) {
-  E.VERSION = 'v2.3';
+  E.VERSION = 'v2.4';
 
   E.newGame = function (heroDraft, seed) {
     const hero = E.createHero(heroDraft);
@@ -21,7 +21,7 @@ window.Engine = window.Engine || {};
     const n = rng.int(4, 6);
     for (let i = 0; i < n; i++) {
       const kind = rng.weighted([['weapon', 3], ['armor', 2], ['consumable', 3]]);
-      items.push(Gen.item(rng, state.hero.level, { kind: kind, quality: rng.chance(0.3) ? 'good' : 'normal' }));
+      items.push(Gen.item(rng, state.hero.level, { kind: kind, classId: state.hero.classId, quality: rng.chance(0.3) ? 'good' : 'normal' }));
     }
     state.shop = { place: placeName || (state.world.places[0] && state.world.places[0].name) || 'the market', items: items };
     return state.shop;
@@ -51,11 +51,23 @@ window.Engine = window.Engine || {};
     copy.rngState = state.rng.getState();
     return JSON.stringify(copy);
   }
+  function relinkEquipment(hero) {
+    if (!hero || !hero.equipment) return;
+    const inv = hero.inventory || (hero.inventory = []);
+    ['weapon', 'armor', 'shield'].forEach((slot) => {
+      const eq = hero.equipment[slot];
+      if (!eq) return;
+      let match = inv.find((x) => x && x.uid === eq.uid);
+      if (!match) { inv.push(eq); match = eq; }
+      hero.equipment[slot] = match;
+    });
+  }
   function deserialize(json) {
     const data = JSON.parse(json);
     data.rng = RNG('play:' + data.seed);
     if (typeof data.rngState === 'number') data.rng.setState(data.rngState);
     delete data.rngState;
+    if (data.hero) relinkEquipment(data.hero);
     return data;
   }
 

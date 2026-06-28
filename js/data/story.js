@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Authored 3-act arc + a large pool of branching, detailed scene templates.
    Slot tokens (filled by the story engine):
    {hero} {villain} {villainTitle} {threat} {faction} {ally} {realm} {place} {wilds} {dungeon}
@@ -24,16 +24,19 @@ window.DATA_STORY = {
   // Authored beats inserted at act transitions (multiple variants for variety).
   beats: {
     hook: [
+      'A bell-ringer of {place}, hoarse from crying the names of the dead, catches {hero}\'s sleeve. "You\'re the one, then. The one come to end it." It is not quite a question and not quite a prayer. "I\'ve naught to give but this: {villain} fears something. I don\'t know what. But I\'ve seen the {threat} stop at a threshold and turn back from a door, as if even it answers to a master it dreads. Find what frightens the thing that frightens us all."',
       'An old {npcRole}, {npcLook}, dying of a wound that simply will not close no matter how it is bound, grips {hero}\'s wrist with surprising strength. "It was {villain}," they gasp, the words wet and urgent. "{villainTitle}. I saw the {threat} begin with my own two eyes — saw what it did to my village, to my own family. The healers can\'t close this. Nothing born of {villain}\'s work ever truly heals." Their grip tightens. "Promise me. Promise me you\'ll see it ended."',
       'A child of {place} — no more than nine, with the solemn eyes of someone who has seen too much — presses a token into {hero}\'s hand. It is wrapped in cloth stiff with old blood: the sigil of {faction}. "The grey lady said you\'d come," the child whispers. "She said you\'d be the last one. She said to give you this, and to tell you the rest of us are already counting on you. Then she went into the dark, and she didn\'t come out." The child does not cry. That, somehow, is worse.',
       'In the taproom of {place}, a hooded figure {npcLook} sets a heavy purse on {hero}\'s table without a word, and then, after a long moment, speaks: "I represent people who would rather not be named. We have watched {villain} for a long time. We have watched the {threat} spread. And we have watched a great many braver souls than you go to stop it and never return. You have something they lacked — I can see it. Take the coin. Take the warning. And for the love of whatever you hold holy, do not fail."'
     ],
     twist: [
+      'The name in the ledger of the dead tilts the floor beneath {hero}. The {threat}\'s first victims were never random — every one had, in some small forgotten way, crossed {villain} long ago. This was no plague. It is a settling of scores, patient and vast. And {hero}\'s own name, in a hand {hero} half-knows, waits three pages from the end.',
       'The truth lands like a blade slipped between the ribs — quiet, and then agony.\n\n{villain} was once a hero of {faction}. The very kind {hero} aspires to be: oath-sworn, celebrated, beloved. And the {threat} — the horror unspooling across {realm} — was never meant to end the world. It was meant to *save* it. Someone, somewhere, made a desperate bargain with a desperate hope, and the road to this ruin was paved with the best of intentions and the worst of outcomes. {hero} will not be able to think of {villain} the same way again. That, perhaps, is the cruelest part.',
       'Deep in the dark of {dungeon}, {hero} finds the proof, and wishes they had not.\n\n{villain} is not the architect of the {threat}. {villain} is its first victim — bound, hollowed out, used as a vessel and then blamed for the using. The true hand behind it all still walks free in {realm}, still wears a friendly face, still calls itself an ally. {hero} has been fighting a puppet. Somewhere, the one holding the strings is smiling.',
       'The journal is half-burned, but enough survives. {hero} reads it twice, then a third time, the cold spreading from fingertips inward.\n\nThe {threat} did not come from beyond {realm}. It was *made* here — in a room not unlike this one, by hands not so different from {hero}\'s own, in the name of a cause that sounded, on the page, almost noble. {villain} is the monster the realm needed. The real horror is that {villain} was right about one thing, and {hero} is only now beginning to understand which thing that was.'
     ],
     crisis: [
+      'Word comes that the {ally} have fallen — the one faction {hero} counted on, scattered or sworn to the dark, their banners burning. No relief. No reinforcements. No clever alliance to turn the tide. Whatever is done about {villain} now, {hero} does alone, or it is not done at all. The realm has spent its last other hope.',
       'They came for {place} in the dark of the new moon. By the time {hero} arrived there was little left but smoke, and the long silence that follows when there is no one left to scream. {villain} wanted {hero} to see this — wanted the lesson written in the only language that cannot be argued with. The lesson did not take the way {villain} intended. It did not break {hero}\'s resolve. It only made the blade heavier in the hand, and the road ahead a thing to be walked not in hope, but in grim, unkillable purpose.',
       '{villain}\'s lieutenant — {npc}, {npcLook} — stands over the people {hero} swore to protect and offers a choice that no one should ever have to make. "Kneel," they say, almost gently, "and {realm} is spared. For a while. Or fight, and watch everything you\'ve saved be unmade in front of you." There is no good answer here. There is no clever third path. There is only {hero}, and a decision, and the certain knowledge that it will be remembered.',
       'The ally {hero} trusted most — the one who opened doors, who knew the safe roads, who always seemed to be one step ahead — is gone. In their place is a letter, and the letter explains everything, and {hero} understands at last that the dark has been at the table the entire time, pouring the wine. There is no one left to trust now but the blade in {hero}\'s own hand. Strangely, that simplifies things.'
@@ -241,6 +244,63 @@ window.DATA_STORY = {
           fail: { text: 'You search the road and find nothing but your own nerves, and you walk on feeling foolish — though the unease does not quite leave you.', effects: { xp: 6 } } },
         { label: 'Press on — you make your own luck', race: 'halfling', effects: { xp: 26, item: 'good', text: 'Other folk fear omens. Your people have always known a secret about luck: it bends, just slightly, toward those who refuse to be cowed by it. You walk on whistling into the teeth of the warning, and the road, almost sheepishly, rewards your nerve with a traveler\'s lost purse and a clear way through.' } },
         { label: 'Adapt — turn the omen to your advantage', race: 'human', effects: { xp: 24, clue: true, text: 'Where others see only dread, you see information — the birds flee from something, the cold flows from somewhere, and a clever mind can read a map in fear itself. You follow the omen back to its source, and find a clue waiting there like a gift.' } }
+      ] },
+    { id: 'haunted_mire', kind: 'combat', weight: 7,
+      title: 'The Drowned Dead',
+      body: 'The {wilds} gives way to a black mire where the water lies still as glass and the air hangs thick with rot. Shapes move beneath the surface — and then, with a sucking groan, they rise: the drowned dead, called up by the {threat}, reaching for {hero} with grey and dripping hands.',
+      choices: [
+        { label: '{strike}', fight: true },
+        { label: 'Find firm ground and fight on your terms', check: { skill: 'survival', dc: 12 },
+          success: { text: 'You read the bog in the failing light — the tussocks that hold, the sucking mud that does not — and back onto a spit of solid earth where the dead must come at you one slow step at a time.', fightAdvantage: true },
+          fail: { text: 'The mud takes your boot and nearly your leg, and the dead are upon you before you can pull free.', fight: true } }
+      ] },
+    { id: 'witch_of_the_wood', kind: 'dialogue', weight: 7,
+      title: 'The Witch of the Wood',
+      body: 'Deep in the {wilds}, a crooked hut stands on a foundation of old roots, and {npc} — a {npcRace} {npcRole}, {npcLook} — waits in the doorway as though she has expected {hero} for a hundred years. {npcMood}. "The realm sent another," she says, not unkindly. "Ask, and I will tell you one true thing. But truth has a weight, child, and you will carry whatever I give you."',
+      choices: [
+        { label: 'Ask how {villain} may be undone', check: { skill: 'arcana', dc: 13 },
+          success: { text: 'She traces a sign and the hut goes cold, and she tells you — plainly, terribly — the one binding that holds {villain} to this world, and how it might be cut. The knowing settles on you like a stone. But it is true, and it is yours.', effects: { xp: 38, clue: true, buffNext: true } },
+          fail: { text: 'She studies you and shakes her head. "No. You are not ready to hold that one without breaking. Come back when the road has hardened you."', effects: { xp: 10 } } },
+        { label: 'Trade a memory for power, the old way', race: 'ashborn', effects: { xp: 34, item: 'good', text: 'She knows your line and what it can pay. You give her something — a face, a name, a warm afternoon you will never recall again — and she gives you a charm that hums with borrowed fire. The trade leaves a small cold hollow where the memory was.' } },
+        { label: 'Decline the bargain; ask only for the way through', effects: { xp: 16, clue: true, text: '"Wise," she says, almost approving. "Some knowing is a hook, not a gift." She points you to a path you would never have found, and asks nothing in return.' } }
+      ] },
+    { id: 'collapsed_span', kind: 'event', weight: 6,
+      title: 'The Broken Bridge',
+      body: 'The old bridge over the gorge has half-fallen. The far side holds the road onward; below, a long drop and white water. What remains is a tangle of rotten timber and frayed rope, and the wind does not help.',
+      choices: [
+        { label: 'Climb across with care and nerve', check: { skill: 'athletics', dc: 12 },
+          success: { text: 'You test each handhold, commit only when sure, and cross the ruin of the span hand over hand with the gorge howling beneath you. On the far side you allow yourself one long breath, and walk on.', effects: { xp: 24 } },
+          fail: { text: 'A timber gives. You catch yourself — barely — and finish the crossing battered and bleeding, heart hammering against your ribs.', effects: { damage: 7, xp: 12 } } },
+        { label: 'Find another way around, however long', effects: { xp: 14, text: 'You will not gamble your life on rotten rope. You turn downstream and walk the long miles to a ford, losing hours you cannot spare — but nothing you cannot replace.' } },
+        { label: 'Rig a safer crossing the way the sea taught you', bg: 'sailor', effects: { xp: 30, clue: true, text: 'Rope and timber and a drop below — this is Tuesday, for a sailor. You knot a line as you would aloft in a gale, rig a handhold true and taut, and cross dry-eyed and sure. On the far side you find what the bridge\'s breaking was meant to hide.' } }
+      ] },
+    { id: 'plague_village', kind: 'dilemma', weight: 7,
+      title: 'The Stricken Village',
+      body: 'The village of {place} is quiet in the worst way. The {threat} has touched it: doors marked, windows shuttered, a silence broken only by coughing and the low keening of the bereaved. They look at {hero} — armed, healthy, free to leave — with a mix of hope and resentment that is hard to bear.',
+      choices: [
+        { label: 'Stay a night and do what little can be done', effects: { xp: 28, gold: -8, rest: true, rep: 1, ally: true, text: 'You are no healer, but you can haul water, dig graves, sit with the dying so they are not alone. You lose a day and some coin and a measure of sleep — and gain the fierce, quiet gratitude of people the realm forgot, and an elder who tells you what they have seen of {villain}\'s work.' } },
+        { label: 'Search for the source of the sickness', check: { skill: 'lore', dc: 13 },
+          success: { text: 'You walk the village like a question, and the answer is in the well — fouled, deliberately, with something not quite poison and not quite a curse. You cannot cure it, but you can name it, and naming is the first cut against the {threat}.', effects: { xp: 34, clue: true } },
+          fail: { text: 'You search and find only suffering with no clear cause. Whatever seeds the sickness hides itself well, and you leave no wiser, only heavier.', effects: { xp: 8 } } },
+        { label: 'You cannot help them, and cannot stay', effects: { xp: 8, rep: -1, text: 'You harden your heart with cold logic: every hour here is an hour {villain} works unopposed. You leave food and what comfort words can give, and you go. The marked doors watch you out of sight.' } }
+      ] },
+    { id: 'old_knight', kind: 'dialogue', weight: 6,
+      title: 'The Last of an Order',
+      body: 'By a roadside fire sits {npc}, a {npcRace} {npcRole}, {npcLook} — old, scarred, wearing the faded surcoat of an order that no longer exists. {npcMood}. "I knew {villain} once. Before. When the name still meant something other than fear. You\'ve the look of someone walking the same road we did. Let me give you what we never had: a warning, and a trick or two to keep you breathing."',
+      choices: [
+        { label: 'Learn what you can from an old hand', check: { skill: 'insight', dc: 11 },
+          success: { text: 'You listen the way a wise traveler listens to someone who survived what you are about to face. The old knight shows you a guard, a footwork, a way of reading a foe\'s intent — and names, between the lessons, the mistake that doomed their order. You will not make it.', effects: { xp: 40, clue: true } },
+          fail: { text: 'Pride or impatience gets the better of you, and you only half-listen. The old knight sees it, and falls silent. "Aye. We thought we knew better too." The fire pops. They say no more.', effects: { xp: 12 } } },
+        { label: 'Trade war stories, soldier to soldier', bg: 'soldier', effects: { xp: 34, ally: true, text: 'You trade the shorthand of people who have both stood in a shield-wall and watched friends fall — no boasting, just the grim communion of the trade. The old knight names you comrade and gives you a token of the dead order, "for luck, and for remembering."' } }
+      ] },
+    { id: 'shrine_vigil', kind: 'discovery', weight: 5,
+      title: 'A Vigil Kept',
+      body: 'A wayshrine stands at a lonely bend, its lantern long cold. Something in {hero} — weariness, or reverence, or simple human need — bids you stop and keep a vigil here, through the dark hours when the {threat} feels closest and the realm most alone.',
+      choices: [
+        { label: 'Keep the vigil and tend the cold lantern', check: { skill: 'religion', dc: 10 },
+          success: { text: 'You light the lantern with patient hands and keep the watch, and somewhere in the long dark something keeps it with you — a warmth, a steadiness, a sense of not being the only light left. You rise at dawn clearer than you have been in days.', effects: { heal: 'full', xp: 18, buffNext: true } },
+          fail: { text: 'The lantern will not catch, and the night is long and cold and empty of any comfort but your own stubbornness. You keep the watch anyway. That, perhaps, is its own small prayer.', effects: { xp: 10 } } },
+        { label: 'Rest under the shrine\'s shelter', effects: { rest: true, text: 'You make no ceremony of it; you simply sleep, sheltered by old stone and older intent, and wake with the road\'s weight lifted from your bones.' } }
       ] }
   ],
   endings: {

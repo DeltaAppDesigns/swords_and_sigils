@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Procedural canvas art: heraldic sigils (heroes, factions), item icons,
    the journey map, and the fully-drawn hero portrait (race figure + equipped
    weapon + a scene backdrop chosen by the hero's background). No image files. */
@@ -139,6 +139,81 @@ window.Art = (function () {
 
   /* ---------- journey map: a parchment trail showing where you are in the saga ---------- */
   const BIOME_TINT = { forest: '#22331f', moor: '#262a30', mountain: '#2c2a28', waste: '#33211a', marsh: '#1f2a26', coast: '#1d2733' };
+  const KIND_COLOR = { start: '#8fda9f', town: '#d9c27a', wild: '#7fbf7a', dungeon: '#c0533f', road: '#b8b0c8' };
+  function mapGlyph(ctx, kind, x, y, color) {
+    ctx.fillStyle = color;
+    if (kind === 'town') { ctx.fillRect(x - 3.5, y - 3.5, 7, 7); }
+    else if (kind === 'wild') { ctx.beginPath(); ctx.moveTo(x, y - 4.5); ctx.lineTo(x + 4, y + 3.5); ctx.lineTo(x - 4, y + 3.5); ctx.closePath(); ctx.fill(); }
+    else if (kind === 'dungeon') { ctx.beginPath(); ctx.arc(x, y, 4.2, 0, TAU); ctx.fill(); ctx.fillStyle = '#1c1530'; ctx.fillRect(x - 2, y - 1, 1.4, 1.4); ctx.fillRect(x + 0.6, y - 1, 1.4, 1.4); }
+    else if (kind === 'road') { ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = '#0c0a14'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  // old-style single trail (used before any choices, and as a safe fallback)
+  function drawLinearMap(ctx, w, h, world, prog) {
+    const pad = 14, x0 = pad + 6, x1 = w - pad - 6, midY = h * 0.56, amp = h * 0.22;
+    const ptAt = (t) => ({ x: x0 + (x1 - x0) * t, y: midY + Math.sin(t * Math.PI * 2.2 + 0.6) * amp });
+    ctx.strokeStyle = '#b78a45'; ctx.lineWidth = 3; if (ctx.setLineDash) ctx.setLineDash([1, 4]); ctx.lineCap = 'round';
+    ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.02) { const p = ptAt(t); (t === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, p.x, p.y); } ctx.stroke();
+    if (ctx.setLineDash) ctx.setLineDash([]);
+    const stops = [
+      { t: 0, name: world.startPlace, kind: 'town' },
+      { t: 0.5, name: (world.wilds && world.wilds[0]) || 'the wilds', kind: 'wild' },
+      { t: 1, name: world.finalDungeon, kind: 'dungeon' }
+    ];
+    ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    stops.forEach((s) => {
+      const p = ptAt(s.t); mapGlyph(ctx, s.kind, p.x, p.y, KIND_COLOR[s.kind] || '#d9c27a');
+      ctx.fillStyle = 'rgba(236,230,245,.7)';
+      const nm = String(s.name || ''); const label = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
+      ctx.fillText(label, Math.max(28, Math.min(w - 28, p.x)), p.y + (s.t < 0.5 ? 16 : -9));
+    });
+    const m = ptAt(Math.max(0, Math.min(1, (prog && prog.frac) || 0)));
+    ctx.fillStyle = '#5fbf7a'; ctx.beginPath(); ctx.arc(m.x, m.y, 5.5, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#0c0a14'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  // branching trail: where you've been (solid) + the fork ahead (dashed, labelled)
+  function drawBranchMap(ctx, w, h, world, route, fork) {
+    const pad = 14;
+    const combined = [{ kind: 'start', name: world.startPlace }].concat(route);
+    const recent = combined.slice(-4), m = recent.length, cy = h * 0.58;
+    const leftX = pad + 18, rightX = fork ? w * 0.46 : w * 0.72;
+    const stepX = m > 1 ? (rightX - leftX) / (m - 1) : 0;
+    const nodes = recent.map((s, i) => ({ x: leftX + stepX * i, y: cy + Math.sin(i * 1.1) * h * 0.1, s: s }));
+    ctx.strokeStyle = '#b78a45'; ctx.lineWidth = 3; if (ctx.setLineDash) ctx.setLineDash([]); ctx.lineCap = 'round';
+    ctx.beginPath(); nodes.forEach((n, i) => (i ? ctx.lineTo(n.x, n.y) : ctx.moveTo(n.x, n.y))); ctx.stroke();
+    const cur = nodes[nodes.length - 1];
+    if (fork && fork.length) {
+      const fx = w * 0.8;
+      fork.forEach((o, i) => {
+        const spread = h * 0.46, fy = cy + (fork.length > 1 ? (i - (fork.length - 1) / 2) * (spread / (fork.length - 1)) : 0);
+        ctx.strokeStyle = 'rgba(224,162,74,.85)'; ctx.lineWidth = 2.4; if (ctx.setLineDash) ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.quadraticCurveTo((cur.x + fx) / 2, (cur.y + fy) / 2, fx, fy); ctx.stroke();
+        if (ctx.setLineDash) ctx.setLineDash([]);
+        mapGlyph(ctx, o.kind, fx, fy, KIND_COLOR[o.kind] || '#d9c27a');
+        ctx.fillStyle = 'rgba(236,230,245,.92)'; ctx.font = '9px -apple-system, sans-serif'; ctx.textAlign = 'right';
+        const nm = String(o.name || ''); const lab = nm.length > 12 ? nm.slice(0, 11) + '…' : nm;
+        ctx.fillText(lab, Math.min(w - 4, fx + 24), fy + 3);
+      });
+      ctx.fillStyle = 'rgba(224,162,74,.9)'; ctx.font = 'italic 9px -apple-system, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('choose your path', (cur.x + w * 0.8) / 2, h - 6);
+    } else {
+      ctx.strokeStyle = 'rgba(183,138,69,.5)'; ctx.lineWidth = 2.4; if (ctx.setLineDash) ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.lineTo(Math.min(w - pad, cur.x + 44), cur.y); ctx.stroke();
+      if (ctx.setLineDash) ctx.setLineDash([]);
+    }
+    ctx.textAlign = 'center';
+    nodes.forEach((n, i) => {
+      mapGlyph(ctx, n.s.kind, n.x, n.y, KIND_COLOR[n.s.kind] || '#d9c27a');
+      if (i === 0 || i === nodes.length - 1) {
+        ctx.fillStyle = 'rgba(236,230,245,.6)'; ctx.font = '9px -apple-system, sans-serif';
+        const nm = String(n.s.name || ''); const lab = nm.length > 10 ? nm.slice(0, 9) + '…' : nm;
+        ctx.fillText(lab, Math.max(24, Math.min(w - 24, n.x)), n.y + (i % 2 ? -9 : 16));
+      }
+    });
+    ctx.fillStyle = '#5fbf7a'; ctx.beginPath(); ctx.arc(cur.x, cur.y, 6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#0c0a14'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#8fda9f'; ctx.beginPath(); ctx.moveTo(cur.x, cur.y - 10); ctx.lineTo(cur.x - 4, cur.y - 16); ctx.lineTo(cur.x + 4, cur.y - 16); ctx.closePath(); ctx.fill();
+  }
   function journeyMap(canvas, world, prog, height) {
     if (!canvas || !world) return;
     const r = window.devicePixelRatio || 2;
@@ -149,7 +224,6 @@ window.Art = (function () {
     const ctx = canvas.getContext('2d'); ctx.setTransform(r, 0, 0, r, 0, 0);
     const rng = RNG('map:' + world.seed);
     const w = cssW, h = cssH, pad = 14;
-
     const tint = BIOME_TINT[world.biome && world.biome.id] || '#241a36';
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#1c1530'); g.addColorStop(1, tint);
@@ -157,44 +231,14 @@ window.Art = (function () {
     ctx.save(); roundRect(ctx, 0, 0, w, h, 10); ctx.clip();
     ctx.fillStyle = 'rgba(255,255,255,.04)';
     for (let i = 0; i < 40; i++) { const x = rng.float(6, w - 6), y = rng.float(6, h - 6); ctx.beginPath(); ctx.arc(x, y, rng.float(1, 3), 0, TAU); ctx.fill(); }
-
-    const x0 = pad + 6, x1 = w - pad - 6, midY = h * 0.56, amp = h * 0.22;
-    const ptAt = (t) => ({ x: x0 + (x1 - x0) * t, y: midY + Math.sin(t * Math.PI * 2.2 + 0.6) * amp });
-    ctx.strokeStyle = '#b78a45'; ctx.lineWidth = 3; if (ctx.setLineDash) ctx.setLineDash([1, 4]); ctx.lineCap = 'round';
-    ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.02) { const p = ptAt(t); (t === 0 ? ctx.moveTo : ctx.lineTo).call(ctx, p.x, p.y); } ctx.stroke();
-    if (ctx.setLineDash) ctx.setLineDash([]);
-
-    const stops = [
-      { t: 0, name: world.startPlace, kind: 'town' },
-      { t: 0.34, name: (world.wilds && world.wilds[0]) || 'the wilds', kind: 'wild' },
-      { t: 0.66, name: (world.places && world.places[1] && world.places[1].name) || (world.wilds && world.wilds[1]) || (world.dungeons && world.dungeons[1]) || 'the road', kind: 'town' },
-      { t: 1, name: world.finalDungeon, kind: 'skull' }
-    ];
-    ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'center';
-    stops.forEach((s) => {
-      const p = ptAt(s.t);
-      ctx.fillStyle = s.kind === 'skull' ? '#c0533f' : '#d9c27a';
-      if (s.kind === 'town') { ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
-      else if (s.kind === 'wild') { ctx.beginPath(); ctx.moveTo(p.x, p.y - 4); ctx.lineTo(p.x + 3.5, p.y + 3); ctx.lineTo(p.x - 3.5, p.y + 3); ctx.closePath(); ctx.fill(); }
-      else { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, TAU); ctx.fill(); ctx.fillStyle = '#1c1530'; ctx.fillRect(p.x - 2, p.y - 1, 1.4, 1.4); ctx.fillRect(p.x + 0.6, p.y - 1, 1.4, 1.4); }
-      ctx.fillStyle = 'rgba(236,230,245,.7)';
-      const nm = String(s.name || '');
-      const label = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
-      ctx.fillText(label, Math.max(28, Math.min(w - 28, p.x)), p.y + (s.t < 0.5 ? 16 : -9));
-    });
-
-    const m = ptAt(Math.max(0, Math.min(1, (prog && prog.frac) || 0)));
-    ctx.fillStyle = '#5fbf7a'; ctx.beginPath(); ctx.arc(m.x, m.y, 5.5, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#0c0a14'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#8fda9f'; ctx.beginPath(); ctx.moveTo(m.x, m.y - 9); ctx.lineTo(m.x - 4, m.y - 15); ctx.lineTo(m.x + 4, m.y - 15); ctx.closePath(); ctx.fill();
-
+    const route = (prog && prog.route) || [], fork = (prog && prog.fork) || null;
+    if (route.length || fork) drawBranchMap(ctx, w, h, world, route, fork);
+    else drawLinearMap(ctx, w, h, world, prog);
     ctx.textAlign = 'left'; ctx.fillStyle = '#8fda9f'; ctx.font = 'bold 12px -apple-system, sans-serif';
     ctx.fillText(String(world.realm || ''), pad, 16);
     ctx.fillStyle = 'rgba(169,157,192,.9)'; ctx.font = '10px -apple-system, sans-serif';
     ctx.fillText((prog && prog.label) || '', pad, 28);
     ctx.restore();
-
-    // self-heal: if the canvas wasn't laid out yet (width came back as fallback), redraw once
     if (!canvas._healed) {
       const real = (canvas.parentElement && canvas.parentElement.clientWidth) || 0;
       if (real > 10 && Math.abs(real - cssW) > 24) { canvas._healed = true; requestAnimationFrame(() => { canvas._healed = false; journeyMap(canvas, world, prog, height); }); }

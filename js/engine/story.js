@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Story engine: drives the 3-act arc + finale, builds scenes from templates +
    generated entities, resolves skill-check & lineage choices, hands fights to combat. */
 window.Engine = window.Engine || {};
@@ -49,7 +49,7 @@ window.Engine = window.Engine || {};
 
   /* ---------- start ---------- */
   E.storyStart = function (state) {
-    state.story = { actIdx: 0, sceneInAct: 0, phase: 'act_intro', ctx: {}, sceneId: null, recent: [], result: null, afterCombat: null, outcome: null, done: false };
+    state.story = { actIdx: 0, sceneInAct: 0, phase: 'act_intro', ctx: {}, sceneId: null, recent: [], route: [], fork: null, result: null, afterCombat: null, outcome: null, done: false };
     return E.storyPage(state);
   };
 
@@ -74,6 +74,11 @@ window.Engine = window.Engine || {};
     }
     if (st.phase === 'beat') {
       return narration(state, '·  ·  ·', st.beatText, 'Go on', 'after_beat');
+    }
+    if (st.phase === 'fork') {
+      return { kind: 'fork', title: 'Choose Your Path',
+        body: 'The road forks ahead of you. Each way promises its own dangers and rewards — where will you go?',
+        choices: (st.fork || []).map((o, i) => ({ label: cap(o.teaser) + ' ' + o.name, idx: i })) };
     }
     if (st.phase === 'scene') {
       const sc = DATA_STORY.scenes.find((s) => s.id === st.sceneId), ctx = st.ctx;
@@ -116,6 +121,53 @@ window.Engine = window.Engine || {};
   }
 
   /* ---------- advance through narration phases ---------- */
+  const KIND_POOL = { town: ['town', 'dialogue'], wild: ['combat', 'discovery', 'event'], dungeon: ['discovery', 'combat'], road: ['dialogue', 'dilemma', 'event'] };
+  const FORK_TEASER = {
+    town: ['seek shelter and word in', 'rest and resupply at', 'look for allies in', 'trade and gather rumors in'],
+    wild: ['brave the wilds of', 'cut through', 'track your quarry into', 'risk the untamed'],
+    dungeon: ['descend into', 'search the depths of', 'dare the dark of', 'plumb the ruins of'],
+    road: ['take the long road past', 'follow the open trail by', 'travel the byways near', 'press toward']
+  };
+  function forkName(state, kind) {
+    const rng = state.rng, w = state.world;
+    if (kind === 'town') return rng.pick(w.places).name;
+    if (kind === 'dungeon') return rng.pick(w.dungeons);
+    return rng.pick(w.wilds);
+  }
+  function buildFork(state) {
+    const rng = state.rng;
+    const kinds = rng.shuffle(['town', 'wild', 'dungeon', 'road']).slice(0, 3);
+    state.story.fork = kinds.map((k) => ({ kind: k, name: forkName(state, k), teaser: rng.pick(FORK_TEASER[k]) }));
+  }
+  function newCtxFromFork(state, o) {
+    const rng = state.rng, w = state.world;
+    return {
+      place: o.kind === 'town' ? o.name : rng.pick(w.places).name,
+      wilds: (o.kind === 'wild' || o.kind === 'road') ? o.name : rng.pick(w.wilds),
+      dungeon: o.kind === 'dungeon' ? o.name : rng.pick(w.dungeons),
+      npc: Gen.npc(rng),
+      monster: Gen.monster(rng, state.hero.level, { tags: w.biome.monsterTags })
+    };
+  }
+  function pickSceneByKind(state, kind) {
+    const allow = KIND_POOL[kind] || null, recent = state.story.recent || [];
+    let pool = DATA_STORY.scenes.filter((s) => (!allow || allow.indexOf(s.kind) >= 0) && recent.indexOf(s.id) < 0);
+    if (pool.length < 2) pool = DATA_STORY.scenes.filter((s) => !allow || allow.indexOf(s.kind) >= 0);
+    if (!pool.length) pool = DATA_STORY.scenes;
+    const id = state.rng.weighted(pool.map((s) => ({ item: s.id, weight: s.weight || 5 })));
+    state.story.recent = [id].concat(recent).slice(0, 5);
+    return id;
+  }
+  function travelHeal(state) {
+    const hero = state.hero, eff = E.effective(hero);
+    if (hero.hp < eff.maxHp) hero.hp = Math.min(eff.maxHp, hero.hp + state.rng.rollNotation('1d8') + hero.level + 2);
+    hero.mana = hero.maxMana;
+  }
+  function enterFork(state) {
+    const st = state.story, act = DATA_STORY.acts[st.actIdx];
+    if (st.sceneInAct >= act.scenes) { st.phase = 'act_outro'; return; }
+    buildFork(state); st.phase = 'fork';
+  }
   function setupNextScene(state) {
     const st = state.story, act = DATA_STORY.acts[st.actIdx];
     if (st.sceneInAct >= act.scenes) { st.phase = 'act_outro'; return; }
@@ -133,8 +185,8 @@ window.Engine = window.Engine || {};
       const beats = act.id === 1 ? DATA_STORY.beats.hook : act.id === 2 ? DATA_STORY.beats.twist : DATA_STORY.beats.crisis;
       st.beatText = fill(state.rng.pick(beats), state, newCtx(state)); st.phase = 'beat'; return;
     }
-    if (token === 'after_beat') { setupNextScene(state); return; }
-    if (token === 'after_result') { st.sceneInAct += 1; setupNextScene(state); return; }
+    if (token === 'after_beat') { enterFork(state); return; }
+    if (token === 'after_result') { st.sceneInAct += 1; enterFork(state); return; }
     if (token === 'after_outro') {
       if (isLastAct(st)) { E.rest(state.hero); st.phase = 'finale'; return; }
       st.actIdx += 1; st.sceneInAct = 0; st.phase = 'act_intro'; return;
@@ -147,6 +199,15 @@ window.Engine = window.Engine || {};
     if (!choice) return { page: page };
     if (choice.restart) return { restart: true };
     if (choice.token) { advanceNarration(state, choice.token); return { page: E.storyPage(state) }; }
+    if (st.phase === 'fork') {
+      const o = (st.fork || [])[idx]; if (!o) return { page: E.storyPage(state) };
+      travelHeal(state);
+      st.ctx = newCtxFromFork(state, o);
+      st.sceneId = pickSceneByKind(state, o.kind);
+      st.route = (st.route || []).concat([{ kind: o.kind, name: o.name }]);
+      st.fork = null; st.phase = 'scene';
+      return { page: E.storyPage(state) };
+    }
     if (st.phase === 'finale' && choice.finale) {
       const v = state.world.villain;
       const boss = Gen.monster(state.rng, state.hero.level + 3, { boss: true, id: v.bossId });
@@ -207,13 +268,14 @@ window.Engine = window.Engine || {};
 
   /* ---------- journey progress (for the map) ---------- */
   E.journeyProgress = function (state) {
-    const st = state.story; if (!st) return { frac: 0, act: 1, acts: DATA_STORY.acts.length, label: '' };
+    const st = state.story; if (!st) return { frac: 0, act: 1, acts: DATA_STORY.acts.length, label: '', route: [], fork: null };
     const acts = DATA_STORY.acts;
-    if (st.phase === 'finale' || st.phase === 'end') return { frac: 1, act: acts.length, acts: acts.length, label: st.phase === 'end' ? 'Journey’s End' : 'The Final Hour' };
+    const route = st.route || [], curFork = st.phase === 'fork' ? st.fork : null;
+    if (st.phase === 'finale' || st.phase === 'end') return { frac: 1, act: acts.length, acts: acts.length, label: st.phase === 'end' ? 'Journey’s End' : 'The Final Hour', route: route, fork: null };
     const act = acts[st.actIdx] || acts[0];
     const within = Math.min(1, st.sceneInAct / Math.max(1, act.scenes));
     const frac = Math.min(0.97, (st.actIdx + within) / acts.length);
-    return { frac: frac, act: act.id, acts: acts.length, label: 'Act ' + act.id + ' · ' + act.name };
+    return { frac: frac, act: act.id, acts: acts.length, label: 'Act ' + act.id + ' · ' + act.name, route: route, fork: curFork };
   };
 
   /* ---------- effects ---------- */
@@ -224,7 +286,7 @@ window.Engine = window.Engine || {};
     if (eff.heal === 'full') { E.rest(hero); notes.push('You are fully restored.'); }
     else if (eff.heal) { const h = rng.rollNotation(eff.heal); const m = E.effective(hero).maxHp; hero.hp = Math.min(m, hero.hp + h); notes.push('+' + h + ' HP.'); }
     if (eff.damage) { hero.hp = Math.max(1, hero.hp - eff.damage); notes.push('-' + eff.damage + ' HP.'); }
-    if (eff.item) { const it = Gen.item(rng, hero.level, { quality: eff.item === 'good' ? 'good' : 'normal' }); hero.inventory.push(it); notes.push('Found: ' + it.name + ' (' + it.rarityName + ').'); }
+    if (eff.item) { const it = Gen.item(rng, hero.level, { classId: hero.classId, quality: eff.item === 'good' ? 'good' : 'normal' }); hero.inventory.push(it); notes.push('Found: ' + it.name + ' (' + it.rarityName + ').'); }
     if (eff.clue) { hero.clues += 1; notes.push('You uncovered a clue. (' + hero.clues + ')'); }
     if (eff.ally) { hero.flags.allies = (hero.flags.allies || 0) + 1; notes.push('You made an ally.'); }
     if (eff.rep) { hero.rep.ally = (hero.rep.ally || 0) + eff.rep; notes.push('Your reputation ' + (eff.rep > 0 ? 'rises' : 'falls') + '.'); }

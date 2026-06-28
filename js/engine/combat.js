@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Turn-based combat. The UI calls beginCombat() then combatAction() each turn. */
 window.Engine = window.Engine || {};
 (function (E) {
@@ -180,7 +180,7 @@ window.Engine = window.Engine || {};
     // loot
     const drops = [];
     if (en.boss || rng.next() < (en.lootChance || 0)) {
-      const it = Gen.item(rng, hero.level, { quality: en.boss ? 'boss' : (en.tags && en.tags.indexOf('humanoid') >= 0 ? 'good' : 'normal') });
+      const it = Gen.item(rng, hero.level, { classId: hero.classId, quality: en.boss ? 'boss' : (en.tags && en.tags.indexOf('humanoid') >= 0 ? 'good' : 'normal') });
       hero.inventory.push(it); drops.push(it);
       c.log.push('You loot: ' + it.name + ' (' + it.rarityName + ').');
     }

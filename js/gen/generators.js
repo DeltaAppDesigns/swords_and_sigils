@@ -1,4 +1,4 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Procedural generators: turn data tables + a seeded RNG into named, detailed entities. */
 window.Gen = (function () {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -75,7 +75,9 @@ window.Gen = (function () {
     }
     const rarity = rarityFor(rng, level, quality);
     const isWeapon = opts.kind === 'weapon' ? true : opts.kind === 'armor' ? false : rng.chance(0.6);
-    const base = isWeapon ? rng.pick(DATA_ITEMS.weapons) : rng.pick(DATA_ITEMS.armors);
+    let wpool = DATA_ITEMS.weapons;
+    if (isWeapon && opts.classId) { const f = wpool.filter((x) => !x.for || x.for.indexOf(opts.classId) >= 0); if (f.length) wpool = f; }
+    const base = isWeapon ? rng.pick(wpool) : rng.pick(DATA_ITEMS.armors);
     const material = rng.weighted(DATA_ITEMS.materials.map((m) => ({ item: m, weight: m.weight })));
     const effects = {};
     applyEffect(effects, material.mod);

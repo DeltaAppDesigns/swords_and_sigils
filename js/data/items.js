@@ -1,16 +1,16 @@
-/* build 2026-06-09c */
+/* build 2026-06-09d */
 /* Item building blocks. Generated gear = type + material + affixes + rarity + lore. */
 window.DATA_ITEMS = {
   weapons: [
-    { id: 'sword', name: 'sword', kind: 'weapon', dmg: '1d8', stat: 'str', icon: 'blade', desc: 'a straight, well-balanced blade' },
-    { id: 'greatsword', name: 'greatsword', kind: 'weapon', dmg: '2d6', stat: 'str', icon: 'blade', two: true, desc: 'a massive two-handed blade' },
-    { id: 'axe', name: 'battleaxe', kind: 'weapon', dmg: '1d10', stat: 'str', icon: 'axe', desc: 'a brutal bearded axe' },
-    { id: 'mace', name: 'mace', kind: 'weapon', dmg: '1d8', stat: 'str', icon: 'mace', desc: 'a flanged head on an oak haft' },
-    { id: 'dagger', name: 'dagger', kind: 'weapon', dmg: '1d4', stat: 'dex', icon: 'dagger', desc: 'a quick, cruel little blade' },
-    { id: 'rapier', name: 'rapier', kind: 'weapon', dmg: '1d8', stat: 'dex', icon: 'blade', desc: 'a slender thrusting blade' },
-    { id: 'bow', name: 'longbow', kind: 'weapon', dmg: '1d8', stat: 'dex', icon: 'bow', ranged: true, desc: 'a tall yew bow' },
-    { id: 'staff', name: 'staff', kind: 'weapon', dmg: '1d6', stat: 'int', icon: 'staff', focus: true, desc: 'a rune-carved walking staff' },
-    { id: 'spear', name: 'spear', kind: 'weapon', dmg: '1d8', stat: 'str', icon: 'spear', desc: 'a long ash-shafted spear' }
+    { id: 'sword', name: 'sword', kind: 'weapon', dmg: '1d8', stat: 'str', icon: 'blade', for: ['warrior','ranger','rogue','cleric'], desc: 'a straight, well-balanced blade' },
+    { id: 'greatsword', name: 'greatsword', kind: 'weapon', dmg: '2d6', stat: 'str', icon: 'blade', two: true, for: ['warrior'], desc: 'a massive two-handed blade' },
+    { id: 'axe', name: 'battleaxe', kind: 'weapon', dmg: '1d10', stat: 'str', icon: 'axe', for: ['warrior'], desc: 'a brutal bearded axe' },
+    { id: 'mace', name: 'mace', kind: 'weapon', dmg: '1d8', stat: 'str', icon: 'mace', for: ['warrior','cleric'], desc: 'a flanged head on an oak haft' },
+    { id: 'dagger', name: 'dagger', kind: 'weapon', dmg: '1d4', stat: 'dex', icon: 'dagger', for: ['rogue','ranger','warlock','mage'], desc: 'a quick, cruel little blade' },
+    { id: 'rapier', name: 'rapier', kind: 'weapon', dmg: '1d8', stat: 'dex', icon: 'blade', for: ['rogue','ranger'], desc: 'a slender thrusting blade' },
+    { id: 'bow', name: 'longbow', kind: 'weapon', dmg: '1d8', stat: 'dex', icon: 'bow', ranged: true, for: ['ranger','rogue'], desc: 'a tall yew bow' },
+    { id: 'staff', name: 'staff', kind: 'weapon', dmg: '1d6', stat: 'int', icon: 'staff', focus: true, for: ['mage','warlock','cleric'], desc: 'a rune-carved walking staff' },
+    { id: 'spear', name: 'spear', kind: 'weapon', dmg: '1d8', stat: 'str', icon: 'spear', for: ['warrior','ranger'], desc: 'a long ash-shafted spear' }
   ],
   armors: [
     { id: 'robes', name: 'warded robes', kind: 'armor', def: 4, icon: 'robe', desc: 'cloth woven with protective wards' },
